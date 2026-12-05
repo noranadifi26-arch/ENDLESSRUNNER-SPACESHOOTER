@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade - Endless Runner & Space Shooter</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: radial-gradient(circle at 30% 20%, #1a1a3e 0%, #0a0a1a 50%, #05030f 100%);
+    overflow-x: hidden;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    color: #fff;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 80% 20%, rgba(180,200,255,0.7), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 90% 50%, rgba(180,200,255,0.7), transparent),
+      radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 70% 40%, rgba(255,255,255,0.7), transparent);
+    background-size: 600px 600px;
+    background-repeat: repeat;
+    animation: drift 60s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes drift {
+    from { background-position: 0 0; }
+    to   { background-position: 600px 600px; }
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+    text-align: center;
+  }
+  h1 {
+    font-size: 56px;
+    letter-spacing: 6px;
+    background: linear-gradient(90deg,#ff6ec4,#7873f5,#6ff0ff,#4ade80);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    animation: shimmer 6s ease infinite;
+  }
+  @keyframes shimmer {
+    0%,100% { background-position: 0% 50%; }
+    50%     { background-position: 100% 50%; }
+  }
+  .subtitle {
+    color: #c8c9e6;
+    font-size: 16px;
+    margin-bottom: 50px;
+    letter-spacing: 1px;
+  }
+  .games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 30px;
+  }
+  .game-card {
+    position: relative;
+    background: rgba(20,20,40,0.7);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fff;
+    padding: 0;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    backdrop-filter: blur(8px);
+  }
+  .game-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .game-card.runner:hover { border-color: #7873f5; box-shadow: 0 20px 50px rgba(120,115,245,0.35); }
+  .game-card.shooter:hover { border-color: #6ff0ff; box-shadow: 0 20px 50px rgba(111,240,255,0.35); }
+  .preview {
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+  .preview.runner {
+    background: linear-gradient(180deg, #1a1a3e 0%, #4a3c6e 40%, #ff8a6e 75%, #ffd9a0 100%);
+  }
+  .preview.shooter {
+    background: linear-gradient(180deg, #05030f 0%, #1a0a2e 100%);
+  }
+  .preview canvas {
+    width: 100%; height: 100%; display: block;
+  }
+  .game-info {
+    padding: 22px 24px 26px;
+    text-align: left;
+  }
+  .game-info h2 {
+    font-size: 26px;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .runner .game-info h2 { color: #ff6ec4; }
+  .shooter .game-info h2 { color: #6ff0ff; }
+  .game-info p {
+    color: #a8aac8;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .tags {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #c8c9e6;
+  }
+  .play-btn {
+    display: inline-block;
+    padding: 10px 28px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 1px;
+    transition: transform 0.15s;
+  }
+  .runner .play-btn {
+    background: linear-gradient(135deg,#7873f5,#ff6ec4);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(120,115,245,0.4);
+  }
+  .shooter .play-btn {
+    background: linear-gradient(135deg,#7873f5,#6ff0ff);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(111,240,255,0.4);
+  }
+  .play-btn:hover { transform: scale(1.05); }
+  .footer {
+    margin-top: 50px;
+    color: #6c6f8e;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .features-strip {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 18px; margin-top: 40px;
+    color: #8c8fb0;
+    font-size: 13px;
+  }
+  .features-strip span { display: flex; align-items: center; gap: 6px; }
+  .features-strip .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #6ff0ff; box-shadow: 0 0 8px #6ff0ff;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>ARCADE</h1>
+  <p class="subtitle">Deux jeux HTML5 Canvas pur, sans aucune bibliotheque externe</p>
+
+  <div class="games">
+    <a class="game-card runner" href="endless_runner.html">
+      <div class="preview runner"><canvas id="previewRunner"></canvas></div>
+      <div class="game-info">
+        <h2>ENDLESS RUNNER</h2>
+        <p>Courez, sautez, glissez et ramassez des pieces a travers 50 niveaux a difficulte progressive. Objectifs, etoiles, skins et recompenses a debloquer.</p>
+        <div class="tags">
+          <span class="tag">Plateforme</span>
+          <span class="tag">50 niveaux</span>
+          <span class="tag">Parallaxe</span>
+          <span class="tag">Skins</span>
+          <span class="tag">Sauvegarde</span>
+        </div>
+        <span class="play-btn">JOUER &rarr;</span>
+      </div>
+    </a>
+
+    <a class="game-card shooter" href="space_shooter.html">
+      <div class="preview shooter"><canvas id="previewShooter"></canvas></div>
+      <div class="game-info">
+        <h2>SPACE SHOOTER</h2>
+        <p>Pilotez votre vaisseau, eliminez les vagues d'ennemis incessantes. Lasers, explosions, bonus (triple tir, bouclier, vie) et combos explosifs.</p>
+        <div class="tags">
+          <span class="tag">Shoot'em up</span>
+          <span class="tag">Vagues infinies</span>
+          <span class="tag">Particules</span>
+          <span class="tag">Power-ups</span>
+          <span class="tag">Combos</span>
+        </div>
+        <span class="play-btn">JOUER &rarr;</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="features-strip">
+    <span><span class="dot"></span> HTML5 Canvas pur</span>
+    <span><span class="dot"></span> Audio synthetise (WebAudio)</span>
+    <span><span class="dot"></span> Aucune bibliotheque externe</span>
+    <span><span class="dot"></span> Compatible mobile</span>
+  </div>
+
+  <p class="footer">Choisissez un jeu pour commencer. Tout se joue dans le navigateur.</p>
+</div>
+
+<script>
+// Animated previews for each card
+function setupRunnerPreview() {
+  const cv = document.getElementById('previewRunner');
+  const ctx = cv.getContext('2d');
+  function resize() {
+    cv.width = cv.parentElement.clientWidth;
+    cv.height = 200;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  let f = 0;
+  const clouds = [];
+  for (let i=0;i<3;i++) clouds.push({x:Math.random()*400, y:20+Math.random()*60, s:0.5+Math.random()*0.5});
+  function loop() {
+    f++;
+    const W = cv.width, H = cv.height;
+    // sky
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#1a1a3e'); g.addColorStop(0.5,'#4a3c6e');
+    g.addColorStop(0.85,'#ff8a6e'); g.addColorStop(1,'#ffd9a0');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    // sun
+    ctx.fillStyle = 'rgba(255,220,140,0.9)';
+    ctx.beginPath(); ctx.arc(W*0.78, H*0.42, 30, 0, Math.PI*2); ctx.fill();
+    // mountains
+    ctx.fillStyle = '#3e3260';
+    ctx.beginPath(); ctx.moveTo(0,H-50);
+    for (let i=0;i<=4;i++) ctx.lineTo(i*W/4, H-50-((i%2)?50:90));
+    ctx.lineTo(W, H-50); ctx.closePath(); ctx.fill();
+    // ground
+    ctx.fillStyle = '#3d2c1e'; ctx.fillRect(0,H-30,W,30);
+    ctx.fillStyle = '#6bbf59'; ctx.fillRect(0,H-33,W,4);
+    // clouds
+    clouds.forEach(c => {
+      c.x -= 0.4*c.s;
+      if (c.x < -40) c.x = W + 40;
+      ctx.fillStyle = 'rgba(255,240,220,0.7)';
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 12, 0, Math.PI*2);
+      ctx.arc(c.x+10, c.y+3, 10, 0, Math.PI*2);
+      ctx.arc(c.x-10, c.y+3, 10, 0, Math.PI*2);
+      ctx.fill();
+    });
+    // coin
+    const cx = (W - (f*3 % (W+60))) + 30;
+    const cy = H - 80 - Math.sin(f*0.05)*8;
+    ctx.fillStyle = '#ffcc33';
+    ctx.beginPath(); ctx.ellipse(cx, cy, 6*Math.abs(Math.sin(f*0.1))+2, 8, 0, 0, Math.PI*2); ctx.fill();
+    // runner (simple)
+    const px = 60, py = H - 30;
+    const swing = Math.sin(f*0.3);
+    ctx.fillStyle = '#4a46b8';
+    ctx.fillRect(px-3+swing*4, py-14, 4, 12);
+    ctx.fillRect(px+5-swing*4, py-14, 4, 12);
+    ctx.fillStyle = '#7873f5';
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(px-8, py-30, 16, 18, 4) : ctx.rect(px-8, py-30, 16, 18);
+    ctx.fill();
+    ctx.fillStyle = '#ffd9a0';
+    ctx.beginPath(); ctx.arc(px, py-36, 7, 0, Math.PI*2); ctx.fill();
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function setupShooterPreview() {
+  const cv = document.getElementById('previewShooter');
+  const ctx = cv.getContext('2d');
+  function resize() {
+    cv.width = cv.parentElement.clientWidth;
+    cv.height = 200;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  let f = 0;
+  const stars = [];
+  for (let i=0;i<60;i++) stars.push({x:Math.random()*500, y:Math.random()*200, s:Math.random()*2+0.5, v:Math.random()*2+0.5});
+  const enemies = [];
+  for (let i=0;i<3;i++) enemies.push({x:Math.random()*400+50, y:Math.random()*100+10, t:Math.random()*100});
+  const bullets = [];
+  function loop() {
+    f++;
+    const W = cv.width, H = cv.height;
+    ctx.fillStyle = '#05030f'; ctx.fillRect(0,0,W,H);
+    stars.forEach(s => {
+      s.y += s.v; if (s.y > H) { s.y = 0; s.x = Math.random()*W; }
+      ctx.fillStyle = `rgba(255,255,255,${0.4 + s.s*0.2})`;
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+    });
+    // nebula
+    const grad = ctx.createRadialGradient(W*0.3, H*0.5, 20, W*0.3, H*0.5, 150);
+    grad.addColorStop(0,'rgba(120,80,200,0.15)'); grad.addColorStop(1,'rgba(120,80,200,0)');
+    ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+    // player ship
+    const px = W/2, py = H - 36;
+    const fl = 6 + Math.sin(f*0.5)*3;
+    const fg = ctx.createLinearGradient(px, py+4, px, py+4+fl+4);
+    fg.addColorStop(0,'#ffd34d'); fg.addColorStop(1,'rgba(255,80,40,0)');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(px-5, py+4); ctx.lineTo(px+5, py+4); ctx.lineTo(px, py+4+fl+4);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7873f5';
+    ctx.beginPath();
+    ctx.moveTo(px, py-12); ctx.lineTo(px+10, py+6); ctx.lineTo(px-10, py+6);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#6ff0ff';
+    ctx.beginPath(); ctx.ellipse(px, py-2, 3, 5, 0, 0, Math.PI*2); ctx.fill();
+    // fire bullet every 20 frames
+    if (f % 20 === 0) bullets.push({x:px, y:py-14, vy:-6});
+    for (let i=bullets.length-1;i>=0;i--) {
+      const b = bullets[i];
+      b.y += b.vy;
+      if (b.y < -10) { bullets.splice(i,1); continue; }
+      ctx.fillStyle = '#6ff0ff';
+      ctx.shadowBlur = 6; ctx.shadowColor = '#6ff0ff';
+      ctx.fillRect(b.x-2, b.y, 4, 8);
+      ctx.shadowBlur = 0;
+    }
+    // enemies
+    enemies.forEach(e => {
+      e.t++;
+      e.y += 0.6;
+      e.x += Math.sin(e.t*0.05)*1.2;
+      if (e.y > H + 20) { e.y = -20; e.x = Math.random()*W; }
+      ctx.fillStyle = '#ff6e6e';
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y+10);
+      ctx.lineTo(e.x-10, e.y-4);
+      ctx.lineTo(e.x+10, e.y-4);
+      ctx.closePath(); ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+setupRunnerPreview();
+setupShooterPreview();
+</script>
+</body>
+</html>
